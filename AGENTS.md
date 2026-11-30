@@ -28,11 +28,11 @@
 
 ## 3. 总仓 Submodule 安全红线（强制）
 
-本仓以**松耦合模式**挂载 5 个业务子仓（`.gitmodules` 统一配 `branch = main`、`ignore = all`、`update = none`），各子仓保持独立开发与推送：
+本仓以**松耦合模式**挂载 5 个业务子仓（`.gitmodules` 统一使用公开 HTTPS 地址并配 `branch = main`、`ignore = all`，确保外部直接克隆即可拿到最新主干；本机开发通过 `scripts/bootstrap.ps1` 额外写入本地 `.git/config` 的 `update = none` 防误覆盖），各子仓保持独立开发与推送：
 
 - ❌ **禁止在总仓执行 `git submodule update --recursive` 或强制检出覆盖子仓**：`xuanming-server-mmo-cpp` 内含 20+ 个第三方子模块，且各子仓要求直接在 `main` 分支开发，严禁将子仓切为 detached HEAD 或回退本地进度。
 - ❌ **禁止运行 `git submodule absorbgitdirs`**：保持各子仓 `.git` 目录独立，确保总仓与子仓可随时解耦。
-- ❌ **总仓只提交通用文档 / Skills / 脚本变更**，不因日常子仓提交频繁刷父仓 gitlink 指针；确实需要同步里程碑快照时，只登记各子仓已推送到 `origin/main` 的提交号。
+- ✅ **总仓 Submodule 指针由云端自动追踪最新主干**：GitHub Actions（`.github/workflows/sync-submodules.yml`）每 15 分钟自动将 5 个子仓 gitlink 刷新至各仓远端最新 `origin/main`（无需克隆子仓，亦支持在 GitHub 页面手动触发）；日常人工开发总仓仍只提交通用文档 / Skills / 脚本变更。
 - ❌ **禁止擅自 `git push` / `git tag`**（总仓与全部子仓均须用户明确授权）。
 
 ## 4. 通用规范与 Skills 索引（单一事实源在本仓）

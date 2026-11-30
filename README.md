@@ -34,28 +34,42 @@
 | MMORPG | `xuanming-server-mmo-python` | Python 服务端 | `luhailong-python/xuanming-server-mmo-python` |
 | Pandora | `xuanming-server` | Pandora Go 服务端（MOBA） | `luyuan-go/xuanming-server` |
 
-## 新电脑上手（3 步）
+## 新电脑 / 外部克隆上手
 
-> ⚠️ **不要**使用 `git clone --recursive`（`xuanming-server-mmo-cpp` 内部含 20+ 第三方子模块，递归拉取极慢且会把子仓切为 detached HEAD）。
+> ⚠️ `xuanming-server-mmo-cpp` 内部含 20+ 第三方子模块，日常开发推荐使用下方**方式 A（Windows 一键脚本）**或**方式 B（仅拉一级 5 仓最新主干）**，速度更快且避免递归拉取第三方依赖。
+
+### 方式 A：Windows 开发机一键初始化（推荐，直接检出各仓 `main` 分支）
 
 ```powershell
-# 1. 克隆总仓（不含 --recursive）
-git clone git@github.com:luyuan-cpp/xuanming-ai-workspace.git xuanming-workspace
+# 1. 克隆总仓（公开 HTTPS，无需 SSH Key）
+git clone https://github.com/luyuan-cpp/xuanming-ai-workspace.git xuanming-workspace
 cd xuanming-workspace
 
-# 2. 一键拉齐 5 个一级子仓到 main 分支，并自动启用 ignore=all / update=none 防误覆盖保护
+# 2. 一键拉齐 5 个一级子仓到最新 main 分支，并在本机 .git/config 写入 ignore=all / update=none 防误覆盖保护
 pwsh -File scripts/bootstrap.ps1
 
 # 3. 安装必装 80 个精选全局 AI Skills（按文档第 2 节执行，已去重防截断）
 # 详见 docs/rules/required-skills.md
 ```
 
+### 方式 B：跨平台标准 Git 命令直接拉取最新主干
+
+```bash
+# 只拉一级 5 个子仓并实时追踪各仓远端最新 main（推荐，零延迟）
+git clone https://github.com/luyuan-cpp/xuanming-ai-workspace.git xuanming-workspace
+cd xuanming-workspace
+git submodule update --init --remote
+
+# 或直接一键递归克隆（总仓指针由 GitHub Actions 自动追踪最新 main；会一并递归第三方子模块）
+git clone --recurse-submodules https://github.com/luyuan-cpp/xuanming-ai-workspace.git xuanming-workspace
+```
+
 ## 日常协作方式
 
 - **改通用规则或跨仓自定义 Skill**：只改本总仓（`AGENTS.md`、`docs/rules/`、`.agents/skills/`）并在本仓提交推送。
-- **改业务代码**：进入对应子仓正常在 `main` 分支开发、提交与推送；因为 `.gitmodules` 配置了 `ignore = all` 与 `update = none`，各子仓日常变更不会把总仓标脏，也不会因误触 `git submodule update` 而回退。
-- **里程碑同步子仓指针（可选）**：仅当需要刷新 GitHub 上显示的各子仓提交号时，手动用各仓已推送的 `origin/main` SHA 更新 gitlink：
+- **改业务代码**：进入对应子仓正常在 `main` 分支开发、提交与推送；因为 `.gitmodules` 配置了 `ignore = all`（且 `bootstrap.ps1` 会为本机写入 `update = none`），各子仓日常变更不会把总仓标脏，也不会误回退。
+- **Submodule 指针自动同步最新主干**：本仓配置了 [`.github/workflows/sync-submodules.yml`](.github/workflows/sync-submodules.yml)，每 15 分钟自动查询 5 个子仓远端最新 `main` 提交并刷新总仓 gitlink（不克隆子仓，亦可在 GitHub Actions 页面一键手动触发）。如需本地立即手动刷新单个指针，也可执行：
   ```powershell
-  $sha = (git -C mmorpg-client rev-parse origin/main).Trim()
+  $sha = (git ls-remote https://github.com/luhailong-cpp/mmorpg-client.git refs/heads/main).Split()[0]
   git update-index --cacheinfo "160000,$sha,mmorpg-client"
   ```

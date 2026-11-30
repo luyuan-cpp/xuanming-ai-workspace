@@ -1,0 +1,93 @@
+name: Sync Submodule Pointers to Latest Main
+
+on:
+  schedule:
+    # 每 15 分钟自动检查一次 5 个子仓远端 main 最新提交并刷新 gitlink
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sync-submodules]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-submodules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout workspace (without cloning submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Refresh submodule gitlinks to remote main HEAD
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t names < <(
+            git config --file .gitmodules --name-only --get-regexp '^submodule\..*\.path$' \
+              | sed -E 's/^submodule\.(.+)\.path$/\1/'
+          )
+
+          if [[ "${#names[@]}" -eq 0 ]]; then
+            echo "::error::No submodules found in .gitmodules"
+            exit 1
+          fi
+
+          changed=0
+          failed=0
+          summary=""
+
+          for name in "${names[@]}"; do
+            path="$(git config --file .gitmodules --get "submodule.${name}.path")"
+            url="$(git config --file .gitmodules --get "submodule.${name}.url")"
+            branch="$(git config --file .gitmodules --get "submodule.${name}.branch" || echo main)"
+
+            if [[ "$url" =~ ^git@github\.com:(.+)$ ]]; then
+              url="https://github.com/${BASH_REMATCH[1]}"
+            fi
+
+            current_sha="$(git ls-tree HEAD -- "$path" | awk '{print $3}')"
+
+            if ! remote_line="$(git ls-remote --exit-code "$url" "refs/heads/${branch}" 2>&1)"; then
+              echo "::warning::Failed to query ${path} (${url} refs/heads/${branch}): ${remote_line}"
+              failed=1
+              continue
+            fi
+
+            latest_sha="$(awk '{print $1}' <<< "$remote_line")"
+            if [[ ! "$latest_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::warning::Unexpected SHA '${latest_sha}' for ${path}"
+              failed=1
+              continue
+            fi
+
+            if [[ "$current_sha" != "$latest_sha" ]]; then
+              echo "Updating ${path}: ${current_sha:0:7} -> ${latest_sha:0:7}"
+              git update-index --cacheinfo "160000,${latest_sha},${path}"
+              changed=1
+              summary+="- ${path}: ${current_sha:0:7} -> ${latest_sha:0:7}"$'\n'
+            else
+              echo "Up to date ${path}: ${current_sha:0:7}"
+            fi
+          done
+
+          if [[ "$changed" -eq 1 ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(submodules): 自动同步各子仓最新主干指针" -m "${summary}"
+            git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+          else
+            echo "All reachable submodules already point to latest main."
+          fi
+
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
+          fi
