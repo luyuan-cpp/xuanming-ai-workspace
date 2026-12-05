@@ -44,6 +44,7 @@
 | AI 协作与模型档位 | Claude/Gemini 分工、Codex 仅作图、强制高低档模型切换、设计落盘与异机作图交接铁律 | [docs/rules/ai-workflow.md](docs/rules/ai-workflow.md) |
 | 通用工程与设计原则 | SOLID、23 种设计模式、跨模块 Actor 不可变消息隔离、高 Star 开源库三步选型、实例与布局分层 | [docs/rules/engineering-principles.md](docs/rules/engineering-principles.md) |
 | 位图存储与删表 ID | 纯布尔状态优先 bit 位图、归属业务表不绑 Reward 表、删表 ID 策划与程序红线 | [docs/rules/bit-storage-and-table-ids.md](docs/rules/bit-storage-and-table-ids.md) |
+| **商业级 UI 生图与 1:1 落地** | **`gpt-image-2.6-sunburst (max)` 3 方案并行选型、`1680×944` 原生透明母图、同源掏空防外溢/防抠穿切图、`layout.json` 与 `scale=1.000` 零差别客户端落地（全项目通用）** | [docs/rules/ui-commercial-generation-and-1to1-pipeline.md](docs/rules/ui-commercial-generation-and-1to1-pipeline.md) |
 | 命名规范与权限边界 | 见名知意带单位、关联 Git 仓库总表、跨仓硬禁令与权限边界 | [docs/rules/naming-and-boundaries.md](docs/rules/naming-and-boundaries.md) |
 | 自研通用 Skills | 团队自建跨仓通用自定义 Skill 存放目录 | [.agents/skills/README.md](.agents/skills/README.md) |
 
