@@ -1,13 +1,13 @@
-# 必装 AI Agent Skills 清单（8 仓精选 80 项，零冲突防截断版）
+# 必装 AI Agent Skills 清单（基础工程 8 仓 80 项 + 游戏开发全量 38 仓 96 项直装 + 总路由，三端统一防截断版）
 
-> 对应根索引 [AGENTS.md §1 / §4](../../AGENTS.md)。**每次换新电脑或接入新 AI Agent（Claude Code / Gemini / Antigravity / Cursor / Copilot）前，按本文件白名单装齐全部 80 个精选 Skills。**
-> **为什么由 618 精简为 80**：全量安装 618 个会触发上下文预算截断（把 `graphify`、`ponytail`、`verification-before-completion` 等 S+ 核心挤出列表），同时引发全局拦截与同域流程打架（`using-superpowers` / `using-agent-skills` / `brainstorming` / `orch-*` 与多套 TDD/Debug/Review 互搏）。精简后零截断、零撞车，覆盖本工作区 C++/Go/Java 21/Python/Unity 全部技术栈。
+> 对应根索引 [AGENTS.md §1 / §4](../../AGENTS.md)。**每次换新电脑或接入新 AI Agent（Codex / Claude Code / Antigravity / Gemini CLI / Cursor / Copilot）前，按本文件装齐全部基础工程 Skills 与游戏开发 Skills（来源：`https://github.com/luyuan-cpp/gamedev-agent-skills-list`）。**
+> **为什么采用「全量仓落盘 + 核心直装 + 超级总路由 (`gamedev-skills-hub`)」两层架构**：直接把 38 个仓库全部 1,500+（含 `sickn33` 万级索引）塞进单一 `skills/` 目录会瞬间挤爆上下文预算并把 `ponytail` / `graphify` / `verification-before-completion` 挤出列表；采用两层架构后，**38 仓 100% 安装在 `~/.agents/gamedev-skills-repos/`**，同时 **96 项高杠杆游戏开发核心 Skill + 38 仓总路由 Skill 同步装进 Codex / Claude Code / Antigravity / Copilot**，实现三端开箱即用、零冲突、零截断。
 
 选型标准与本仓技术选型一致：**负责人指定核心 Skill + GitHub ≥ 2 万 Star 的高口碑代码工程 Skill**。任何外部 Skill 与本仓 `AGENTS.md` 冲突时，一律以本仓 `AGENTS.md` 为准（完整冲突裁决顺序见 [ai-skills-ranking.md](ai-skills-ranking.md)）。
 
-> **权限与 Codex 边界提醒**：
-> - 遵循 [naming-and-boundaries.md](naming-and-boundaries.md)，新机器初始化或缺失必装 Skill 时，由开发者确认/授权后按第 2 节脚本安装。
-> - 按 [ai-workflow.md](ai-workflow.md) 约定，**Codex 仅负责作图/美术素材**，`~/.codex/skills/` 独立维护作图与美术资产技能，**严禁把下方编码 Skills 装进 `codex`**。
+> **权限与三端同步提醒**：
+> - 遵循 [naming-and-boundaries.md](naming-and-boundaries.md)，新机器初始化或缺失必装 Skill 时，由开发者确认/授权后按第 2 节与第 6 节脚本安装。
+> - 基础通用编码 80 项默认同步到 `claude-code / gemini-cli / antigravity / cursor / github-copilot`；**游戏开发全量 38 仓（96 项核心直装 + `gamedev-skills-hub` 总路由）经由 `scripts/install-gamedev-skills.ps1` 同步至 `Codex / Claude Code / Antigravity / Copilot / ~/.agents/skills` 全端可用**（2026-12-09 负责人确认）。
 
 ## 1. 必装仓库总表（8 个仓库，白名单精选 80 个 Skills + CLI）
 
@@ -153,3 +153,67 @@ Compare-Object $gSkills $gPlugins -IncludeEqual -ExcludeDifferent
   2. **同域重复变体**：次选的 TDD / Debug / Code Review / Security / Git / API / Python-testing 变体，防止多流程叠床架屋。
   3. **与本工作区技术栈无关的长尾**：医疗 HIPAA、DeFi/NFT、Perl/PHP/Ruby/Laravel/Rails、小语种本地化、法务合同、市场营销、预测市场等。
 - **按需单技能恢复**：本机已将移出的 538 项与 `.skill-lock.json.bak` 完整备份至 `~/.agents/skills-archive-20261126/skills/`；如临时需要某一项，复制单个目录回目标 Agent 的 `skills/` 即可，切勿整批恢复。
+
+---
+
+## 6. 必装游戏开发专项 Skills（38 仓全量，来源于 `luyuan-cpp/gamedev-agent-skills-list`，2026-12-09 负责人强制）
+
+> **一键安装脚本（全相对路径，换电脑直接跑）**：
+> ```powershell
+> pwsh -NoProfile -File scripts/install-gamedev-skills.ps1
+> # 已克隆仅更新与重建三端同步：
+> pwsh -NoProfile -File scripts/install-gamedev-skills.ps1 -UpdateExisting
+> ```
+> 脚本自动把全部 **38 个仓库** 浅克隆落盘至 `~/.agents/gamedev-skills-repos/`（超大演示仓自动稀疏检出仅拉取 SKILL/规则/文档，生成 `INDEX.json` 与 `CATALOG.md`），并将 **96 项核心高频游戏开发 Skill + 38 仓总路由 (`gamedev-skills-hub`)** 同步安装到 **Codex (`~/.codex/skills`)、Claude Code (`~/.claude/skills`)、Antigravity (`~/.gemini/config/skills`)、Copilot (`~/.copilot/skills`) 与 `~/.agents/skills`**，同时自动保持 Claude/Antigravity 原生 `ponytail` 插件零重名去重。
+
+### 6.1 全部 38 个必装游戏开发仓库明细
+
+| 分类 | 仓库 | 核心覆盖 |
+|---|---|---|
+| **一站式全流程 (5)** | `Donchitos/Claude-Code-Game-Studios` | 49 岗位 Agent + 78 工作流 Skill + 14 条分目录规则（Gameplay/Networking/UI/AI/Shader） |
+| | `gamedev-skills/awesome-gamedev-agent-skills` | 79 细分 Skill + 智能路由（12 引擎 + 手感/UI/音频/相机/Shader/AI/类型模板） |
+| | `htdt/godogen` | `engine-guide` + `asset-gen`（2D/3D/音频资产生成） |
+| | `nexu-io/opengame` | 跨 20+ Agent 游戏模板与 3C/动画/美术 Skill |
+| | `OpenDCAI/GameFactory-3A` | 3A 角色/场景/绑定/动作/VFX 全链路 QA 与生成 |
+| **游戏 UI 专项 (5)** | `majidmanzarpour/threejs-game-skills` | 10 个 Three.js 游戏 UI/画面/VFX/移动端适配/QA Skill |
+| | `guiguiyan930-source/game-ui-design-workflow` | 8 个中文游戏 UI 垂直工作流 Skill（PRD→规范→页生成→组件拆解→切图图集） |
+| | `zimo-xiao-zheng/godot-ui-integration` | 设计稿转 Godot UI 与运行时视觉一致性比对 |
+| | `winyunq/UnrealMotionGraphicsMCP` | UE5 UMG 界面与 HLSL 材质 MCP + Skill |
+| | `nextlevelbuilder/ui-ux-pro-max-skill` | 通用 UI/UX 配色、排版层级与设计系统补强 |
+| **场景与 3D 资产 (6)** | `arjun988/blender-skills` | 94 个 Blender 专家 Skill + `blender-director` |
+| | `EL4CTEO/blender-skills` | 28 个 CI 验证 Blender 5.3 生产级 Skill |
+| | `scenario-labs/skills` | 风格统一贴图/场景道具/音频/3D 资产与 DCC 管线 |
+| | `achimala/dream-loop` | Blender + 生图 + Critic 多轮自检 3D 场景 |
+| | `sixtysevenlf/dsh-blender-plugin` | GUI Blender 建模与事务回滚配方库 |
+| | `viettranx/3dviz-pro-max` | 交互式 Three.js / Blender 3D 场景构建 |
+| **角色/动画/特效 (7)** | `patch-gg/pixelfx` | 244 个代码驱动像素风游戏特效与编写 Skill |
+| | `aldegad/sprite-gen` | 2D 角色精灵表与动画图集（分状态行/去底/切帧） |
+| | `xikhar/pixelcore` | 分层动态光照像素风角色/动画/场景/UI |
+| | `danielwh2/sprite-stacking` | 四视图像素角色转可旋转伪 3D 堆叠精灵 |
+| | `GenielabsOpenSource/spine-animation-ai` | Spine 2D 角色骨骼自动绑定与动作生成 |
+| | `with-pebbly/aseprite-ai-artist` | 直连 Aseprite 绘制像素角色与帧动画 |
+| | `majidmanzarpour/blender-game-skills` | 概念图转可绑定 3D 游戏角色 |
+| **客户端 & 引擎直连 (9)** | `IvanMurzak/Unity-MCP` | Unity Editor 直连 MCP + CLI + PlayMode 闭环测试 |
+| | `Besty0728/Unity-Skills` | Unity 自动化 Skill 套件（权限分级/`dryRun`/失败回滚） |
+| | `Unity-Technologies/skills` | **Unity 官方** 37 个生产级 Skill（WebGL 优化/SpriteAtlas/TMP/音频/UI/QA） |
+| | `Unity-Technologies/unity-agent-plugin` | **Unity 官方** Agent 插件索引（`using-unity`） |
+| | `EpicGames/unreal-engine-skills-for-claude-code-plugin` | **Epic 官方** UE5 MCP 与工具集 Skill |
+| | `quodsoler/unreal-engine-skills` | 31 个 UE5 C++ 专项 Skill（GAS/Replication/多线程/UMG） |
+| | `thedivergentai/Game-Dev-Agentic-Skills` | 184 个 Godot 4.7+ 与 Bevy ECS 玩法蓝图 Skill |
+| | `jame581/GodotPrompter` | 70 个 Godot 4.x 架构与编码规范 Skill |
+| | `op7418/guizang-game-skill` | 中文 3D 浏览器动作游戏端到端 Skill |
+| **服务器与多人联机 (6)** | `FlameskyDexive/Legends-Of-Heroes` | ET 10（.NET 10 + Unity）双端实战与 YAML/AI Bridge Skill |
+| | `ShrugYu/game-client-to-server-reverse` | 从 Unity/UE/Cocos 客户端反推协议并生成服务端 |
+| | `HermeticOrmus/claude-code-game-development` | 跨引擎多人网络/游戏架构/性能/AI/特效插件 Skill |
+| | `colyseus/skill` | Colyseus v0.18 房间制多人后端官方 Skill |
+| | `sickn33/antigravity-awesome-skills` | 通用后端/工程超大索引（落盘 `CATALOG.md` 按需检索，**禁整仓盲装**） |
+| | `alirezarezvani/claude-skills` | 工程与后端架构技能库（落盘 `engineering/` 按需检索） |
+
+### 6.2 三端直装 96 项核心 GameDev Skills 汇总
+
+- **聚合总路由与工作室规则（4）**：`gamedev-skills-hub`（38 仓总索引）、`claude-code-game-studios`（14 规则 + 49 岗位 + 78 技能）、`gamedev-router`、`unity-mcp`
+- **跨引擎核心学科与玩法类型（19）**：`ai-behavior-trees-utility-ai`、`audio-design`、`camera-systems`、`create-game-assets`、`game-ai`、`game-feel`、`game-ui-ux`、`input-systems`、`level-design`、`physics-tuning`、`procedural-gen`、`save-systems`、`shader-programming`、`steam-publish`、`roguelike`、`card-game`、`tower-defense`、`rpg`、`create-vfx-effects`
+- **Unity 官方与高星实战（24）**：`unity-animation`、`unity-build-pipeline`、`unity-csharp-scripting`、`unity-input-system`、`unity-navmesh`、`unity-physics`、`unity-scriptableobjects`、`unity-tilemap-2d`、`optimize-web`、`manage-sprite-atlas`、`optimize-text-mesh-pro`、`optimize-audio`、`route-audio-to-mixer-groups`、`craft-game-floors`、`create-ui`、`project-auditor-fixes`、`configure-2d-pixel-perfect`、`sprite-editor`、`implement-in-app-purchases`、`instrument-game-telemetry`、`build-multiplayer-game`、`using-unity`、`unity-skills`、`unity-yaml-editing`
+- **Unreal Engine 5（14）**：`unreal-mcp`、`unreal-skill`、`ue-networking-replication`、`ue-gameplay-abilities`、`ue-actor-component-architecture`、`ue-async-threading`、`ue-ui-umg-slate`、`umg-mcp-authoring`、`umg-material-mcp`、`unreal-behavior-trees`、`unreal-cpp-gameplay`、`unreal-enhanced-input`、`unreal-niagara`、`unreal-packaging`
+- **游戏 UI / 美术 / 动画 / 特效 / Web（25）**：`game-ui-workflow`、`game-ui-product-design`、`game-ui-specification`、`game-ui-page-generator`、`game-ui-extension`、`game-ui-component-breakdown`、`game-ui-sprite-sheet-splitter`、`game-ui-asset-pipeline`、`ui-ux-pro-max`、`godot-ui-integration`、`asset-gen`、`engine-guide`、`pixelfx`、`sprite-gen`、`pixelcore`、`sprite-stacking`、`spine-animation-ai`、`blender-image-to-3d`、`dream-loop`、`blender-modeling`、`3dviz-pro-max`、`guizang-game-skill`、`threejs-game-director`、`threejs-aaa-vfx-builder`、`threejs-qa-release`
+- **多人联机与工作室质量门禁（10）**：`multiplayer-networking`、`game-arch-patterns`、`game-perf-patterns`、`game-client-to-server-reverse`、`colyseus-multiplayer`、`gamedev-balance-check`、`gamedev-perf-profile`、`gamedev-security-audit`、`gamedev-soak-test`、`gamedev-launch-checklist`
