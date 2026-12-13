@@ -30,7 +30,10 @@
 
 ### 2.1 接口、模型、画质与原生尺寸锁定
 
-- **生图入口**：优先调用本机多 Key 加密轮换脚本 `%LOCALAPPDATA%\DaoGameImageApi\Invoke-ImageApi.ps1`（密钥以 Windows DPAPI 加密存放在仓库外，严禁任何明文 Key 进 Git）；若本机全部 Key 不可用（返回码 `2` 且 `fallback: "CODEX"`），必须立刻停止并转交 Codex，**严禁静默降档画质或改用其他低档生图入口**。
+- **生图入口（两级自动兜底，换任意电脑可用）**：优先调用本机多 Key 加密轮换脚本 `%LOCALAPPDATA%\DaoGameImageApi\Invoke-ImageApi.ps1`（换新电脑未初始化本机目录时，直接调用总控仓自带的相对路径脚本 `scripts/Invoke-ImageApi.ps1` 或各项目仓 `tools/Invoke-ImageApi.ps1`，支持 Windows DPAPI 密钥库与跨平台 `$env:OPENAI_API_KEY`，严禁任何明文 Key 进 Git）：
+  1. **第一顺位（OpenAI API Key）**：优先轮换已配置的 OpenAI API Key，锁定 `gpt-image-2.6-sunburst` + `quality: "max"` 最高质量生图；
+  2. **第二顺位（自动调用本机已登录 Codex 账号）**：若 OpenAI API Key 未配置/失效/额度耗尽/无权限，脚本自动检测并调用本机已登录的 `codex exec`（内置 `image_generation`，按 `gpt-image-2.6-sunburst` / `max` 最高规格出图并校验透明 PNG 与落盘 `.generation.json`）；
+  3. **最终兜底**：仅当 API Key 与本机 Codex CLI 均不可用（返回码 `2` 且 `fallback: "CODEX"`）时停止生图并手动交接 Codex，**严禁静默降档画质或改用其他低档生图入口**。
 - **模型与画质硬锁定**：`-Model "gpt-image-2.6-sunburst"` + `-Quality "max"` + `-Background "transparent"`（独立浮动弹窗必须透明底，窗口外不画游戏场景）。
 - **原生 16:9 整数分辨率策略（关键）**：
   - `gpt-image-2.6-sunburst` 原生支持宽高均为 `16` 的倍数、单边 `≤ 3840`、总像素在 `655,360 ~ 8,294,400` 且长宽比 `≤ 3:1` 的自定义分辨率；
@@ -67,7 +70,7 @@
 
 1. **脚本自动化像素/通道检查**：校验成图精确像素尺寸（如 `1680×944`）、模式为 `RGBA`、四角 Alpha 均为 `0`、透明占比合理（如 `10%~20%`）、非透明包围盒无异常硬裁边。
 2. **逐图视觉审查**：必须亲眼打开每一张成图检查：有无错别字/畸形汉字、有无过曝泛光/光污染、有无遮挡交互区、风格工艺是否真正超越旧基线。
-3. **来源回执存档与四项显式汇报**：核对同目录自动落盘的 `<成图>.generation.json`（含 `ok: true`、模型、画质、Key Slot/masked、参考图路径、SHA-256），并在交付说明中完整写明：① 是否使用 OpenAI API Key（Slot 与脱敏标识）、② 实际模型与画质、③ 实际传入参考图、④ 成图与 `.generation.json` 路径。
+3. **来源回执存档与四项显式汇报**：核对同目录自动落盘的 `<成图>.generation.json`（含 `ok: true`、实际通道 `openai_images_api` 或 `local_codex_cli`、模型、画质、Key Slot/masked 或 Codex 登录态、参考图路径、SHA-256），并在交付说明中完整写明：① 实际生成通道（`OpenAI API Key Slot N/脱敏标识` 或 `本地已登录 Codex 账号 local_codex_cli`）、② 实际模型与画质、③ 实际传入参考图、④ 成图与 `.generation.json` 路径。
 
 ---
 
