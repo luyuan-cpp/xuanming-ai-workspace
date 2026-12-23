@@ -47,6 +47,7 @@
 | 位图存储与删表 ID | 纯布尔状态优先 bit 位图、归属业务表不绑 Reward 表、删表 ID 策划与程序红线 | [docs/rules/bit-storage-and-table-ids.md](docs/rules/bit-storage-and-table-ids.md) |
 | **商业级 UI 生图与 1:1 落地** | **`gpt-image-2.6-sunburst (max)` 3 方案并行选型、`1680×944` 原生透明母图、同源掏空防外溢/防抠穿切图、`layout.json` 与 `scale=1.000` 零差别客户端落地（全项目通用）** | [docs/rules/ui-commercial-generation-and-1to1-pipeline.md](docs/rules/ui-commercial-generation-and-1to1-pipeline.md) |
 | **2D/2.5D 大图线性跟镜与防移动发虚** | **1:1 线性相机跟随（去 `SmoothDamp` 拖尾）、基于 `ddx/ddy` 屏幕像素足迹的无 Mipmap 分片自适应盒滤着色器、宽屏前沿分片预取与零 GC 查询（跨游戏通用）** | [docs/rules/2d-map-linear-camera-and-motion-clarity.md](docs/rules/2d-map-linear-camera-and-motion-clarity.md) |
+| **2D 纸片骨骼八方向角色防踩坑规范** | **锁死 2D 纸片骨骼 + 24° 黄金俯视、先设计稿后拆件、8 方向独立跑步曲线 + 仅 SE/NW 2 方向战斗、`spine-animation-ai` SIFT+RANSAC 1:1 反推装配与下巴竖带锚定（7 大血泪坑强制门禁）** | [docs/rules/2d-skeletal-8dir-character-pipeline.md](docs/rules/2d-skeletal-8dir-character-pipeline.md) |
 | 命名规范与权限边界 | 见名知意带单位、关联 Git 仓库总表、跨仓硬禁令与权限边界 | [docs/rules/naming-and-boundaries.md](docs/rules/naming-and-boundaries.md) |
 | **历史记录、中奖规则与动态玩法** | **超详细可讲清标准：整局 3 步核对、逐路点击高亮拆解、每轮 4 拍调速动图与双视角动态玩法指南（客户端/Mock/后台通用）** | [docs/rules/game-history-rules-and-motion-replay.md](docs/rules/game-history-rules-and-motion-replay.md) |
 | 个人全局规则云端备份 | 本机全局规则与工作区规范的通用云端备份，重装系统可一键恢复 | [docs/rules/personal-mac-rules-backup.md](docs/rules/personal-mac-rules-backup.md) |
