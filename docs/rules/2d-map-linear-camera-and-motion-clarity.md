@@ -206,3 +206,16 @@ half4 SampleCurrentMapOpaque(float2 uv)
    - 分别在近景（$F \le 1.25$）、默认视野（$F \approx 4\sim 6$）、拉远/小窗（$F > 6$）下连续直线/斜向移动，确认细线屋瓦无闪烁发虚、分片接缝与透明裁剪边无黑线；
    - 核对材质与分片无新增显存占用。
 3. **流式预取验收**：在宽屏默认缩放下持续向东/西/南/北移动，确认即将入画的下一列/行分片在进入视野前已进入 `Wanted` 队列并开始异步加载，不暴露模糊底图。
+
+---
+
+## 六、地图独立透明摆件（`shared_props`）“单图极清、进游戏观感劣化”排查与统一规范（2026-12-25 追加）
+
+当 2D/2.5D 地图采用「中立底图 + 上层透明节庆/装饰摆件（`shared_props`）」方案时，即使单张透明 PNG 原画极清、与角色同画风，接入引擎后仍常见 **“进游戏瞬间发糊、边缘脏毛刺、画面杂乱、像浮在地面上的贴纸”** 的强烈落差。经 `mmorpg-client` 实机逐层排查，根因集中在以下 **3 项渲染与配置断层**，后续所有项目强制统一规避：
+
+| 问题维度 | 实测根因（`mmorpg-client` 对应路径） | 实机劣化表现 | 强制修复标准 |
+|---|---|---|---|
+| **1. 贴图导入与 Shader 未对齐主角管线** | ① `YunyinComparisonPreviewImporter.cs` 对 `shared_props/*.png` 开启了 `mipmapEnabled = true`、`mipMapsPreserveCoverage = 0`、`Trilinear`；<br>② `MapPropOcclusionSprite.shader` 仅做普通单次 `SAMPLE_TEXTURE2D`，且用 `Queue="AlphaTest"` + `clip(tex.a - 0.5)` 双 Pass 硬切；<br>③ 对比主角 `ActorOcclusionSprite.shader` 则关闭 Mipmap、采用 **4 档 `ddx/ddy` 预乘二项式帐篷超采样** + 轻量前景提鲜（饱和 `1.07` / 对比 `1.06` / 亮度 `1.02`）。 | 默认视距下摆件缩至 `100–150px`，掉进糊掉的低级 Mip（墨线、眼睛与汉字发肉发糊）；半透明丝带、毛绒边与光晕被 `AlphaTest` 硬切出灰暗锯齿。 | 透明摆件贴图强制 **`mipmapEnabled = false` + `Bilinear`**；`MapPropOcclusionSprite.shader` 同步接入与主角同款的 **4 档 `ddx/ddy` 预乘帐篷超采样**与柔滑抗锯齿边缘，消除角色与摆件的清晰度断层。 |
+| **2. 节庆分组字段错配导致双节混摆** | 全 9 张地图 `scene.json` 的 `placements[].layer` 均写了 `"common"`，真正节庆标记在 `props[].festivalLayer`（`"spring"` / `"mid-autumn"`）；但 `CurrentMapPlan2Scene.cs` 与 `YunyinComparisonPreview.cs` 的 `PropSpecDoc` 漏读 `festivalLayer`，仅按 `pl.layer` 分组。 | `_springObjects` 与 `_midAutumnObjects` 恒为空，大红春节与粉金中秋全部同时混摆在同一张地图里，冷暖色系冲突且切季开关失效。 | `PropSpecDoc` 补齐 `festivalLayer` 字段；分组按 `pl.layer` 优先，遇 `"common"`/空值时回退 `spec.festivalLayer`；离线预览台与正式运行时均需严格支持单季独立显隐切换。 |
+| **3. 跨图比例失控 + 冷青黑硬椭圆投影** | ① 摆件 `placements[].scale` 未按 `MapVisualScalePolicy` 的真实人物身高统一标定（例：`main` 主角 `8.04m` 而小生肖达 `10–14m`；`map40140` 主角仅 `1.69m` 而摆件竟放大至 `25–53m`）；<br>② 接触阴影硬编码冷青黑色 `Color(0.08f, 0.16f, 0.18f, 0.25~0.34f)`。 | 摆件大过主角甚至压过建筑，暖红/奶油金物件脚下顶着一块冷青黑椭圆，强烈产生“贴纸悬浮感”。 | 全图摆件世界尺寸统一锚定该图真实人物身高（小摆件约 `0.45–0.75×` 人高，大型彩门/神台约 `1.2–1.8×` 人高）；脚底接触影改为低饱和暖棕柔和接地微影。 |
+
